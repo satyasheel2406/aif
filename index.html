@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Sign In / Sign Up Page -->
+        <div id="auth-page" class="auth-container">
+            <div class="auth-wrapper">
+                <div class="auth-header">
+                    <h1>AI Study Assistant</h1>
+                    <p>Your personal learning companion</p>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="signin">Sign In</button>
+                    <button class="tab-btn" data-tab="signup">Sign Up</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <form id="signin-form" class="auth-form active" data-form="signin">
+                    <div class="form-group">
+                        <label for="signin-email">Email</label>
+                        <input 
+                            type="email" 
+                            id="signin-email" 
+                            name="email" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <input 
+                            type="password" 
+                            id="signin-password" 
+                            name="password" 
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="auth-form" data-form="signup">
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input 
+                            type="email" 
+                            id="signup-email" 
+                            name="email" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input 
+                            type="password" 
+                            id="signup-password" 
+                            name="password" 
+                            placeholder="Create a password"
+                            required
+                        >
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="signup-confirm" 
+                            name="confirm" 
+                            placeholder="Confirm your password"
+                            required
+                        >
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                </form>
+
+                <!-- Guest Button -->
+                <div class="guest-section">
+                    <p>or</p>
+                    <button type="button" class="btn btn-secondary" id="guest-btn">Continue as Guest</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="dashboard" style="display: none;">
+            <!-- Top Navigation -->
+            <nav class="navbar">
+                <div class="navbar-left">
+                    <h2 class="navbar-title">AI Study Assistant</h2>
+                </div>
+                <div class="navbar-right">
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle theme">☀</button>
+                    <button class="logout-btn" id="logout-btn">Logout</button>
+                </div>
+            </nav>
+
+            <div class="dashboard-container">
+                <!-- Sidebar Navigation -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <button class="menu-toggle" id="menu-toggle">☰</button>
+                        <span>Menu</span>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <button class="nav-item active" data-section="notes">
+                            <span>📄</span> Upload Notes
+                        </button>
+                        <button class="nav-item" data-section="flashcards">
+                            <span>🧠</span> Flashcards
+                        </button>
+                        <button class="nav-item" data-section="quizzes">
+                            <span>📝</span> Quizzes
+                        </button>
+                        <button class="nav-item" data-section="planner">
+                            <span>📅</span> Planner
+                        </button>
+                        <button class="nav-item" data-section="chat">
+                            <span>💬</span> Chat
+                        </button>
+                    </nav>
+                </aside>
+
+                <!-- Main Content Area -->
+                <main class="main-content">
+                    <!-- Upload Notes Section -->
+                    <section id="notes-section" class="content-section active">
+                        <div class="section-header">
+                            <h3>Upload Study Notes</h3>
+                            <p>Upload PDFs, presentations, or images to analyze</p>
+                        </div>
+
+                        <div class="upload-box">
+                            <div class="upload-icon">📁</div>
+                            <p>Drag and drop your files here</p>
+                            <input 
+                                type="file" 
+                                id="file-upload" 
+                                accept=".pdf,.pptx,.png,.jpg,.jpeg,.gif"
+                                multiple
+                            >
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-upload').click()">
+                                Choose Files
+                            </button>
+                        </div>
+
+                        <div id="uploaded-files" class="files-list">
+                            <h4>Uploaded Files</h4>
+                            <div class="files-container"></div>
+                        </div>
+                    </section>
+
+                    <!-- Flashcards Section -->
+                    <section id="flashcards-section" class="content-section" >
+                        <div class="section-header">
+                            <h3>Study Flashcards</h3>
+                            <p>Create and review flashcard decks</p>
+                        </div>
+
+                        <button id="generate-flashcards-btn" class="btn btn-primary">Generate Flashcards</button>
+
+                        <div id="flashcards-container" class="flashcards-grid"></div>
+                    </section>
+
+                    <!-- Quizzes Section -->
+                    <section id="quizzes-section" class="content-section" >
+                        <div class="section-header">
+                            <h3>Take Quizzes</h3>
+                            <p>Test your knowledge with AI-generated quizzes</p>
+                        </div>
+
+                        <div id="quiz-start">
+                            <button id="start-quiz-btn" class="btn btn-primary">Start Quiz</button>
+                        </div>
+
+                        <div id="quiz-content" style="display: none;"></div>
+                        <div id="quiz-results" style="display: none;"></div>
+                    </section>
+
+                    <!-- Planner Section -->
+                    <section id="planner-section" class="content-section" >
+                        <div class="section-header">
+                            <h3>Study Planner</h3>
+                            <p>Plan your study sessions</p>
+                        </div>
+
+                        <div class="planner-controls">
+                            <input type="text" id="task-input" placeholder="Enter task topic" class="task-input">
+                            <input type="date" id="task-date" class="task-input">
+                            <button id="add-task-btn" class="btn btn-primary">Add Task</button>
+                        </div>
+
+                        <div id="planner-tasks" class="tasks-list">
+                            <h4>Upcoming Tasks</h4>
+                            <div class="tasks-container"></div>
+                        </div>
+                    </section>
+
+                    <!-- Chat Section -->
+                    <section id="chat-section" class="content-section" >
+                        <div class="section-header">
+                            <h3>Study Assistant Chat</h3>
+                            <p>Ask questions and get instant answers</p>
+                        </div>
+
+                        <div id="chat-messages" class="chat-messages"></div>
+
+                        <div class="chat-input-area">
+                            <input 
+                                type="text" 
+                                id="chat-input" 
+                                placeholder="Ask a question..." 
+                                class="chat-input"
+                            >
+                            <button id="send-chat-btn" class="btn btn-primary">Send</button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <script src="utils.js"></script>
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+    
+</body>
+</html>
