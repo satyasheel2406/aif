@@ -46,7 +46,12 @@ body {
   line-height: 1.6;
 }
 
-/* ===== AUTH PAGE ===== */
+/* Make the app container take full screen height */
+#app {
+    height: 100vh;
+}
+
+/* ===== AUTH PAGE (No major changes needed, looks good) ===== */
 .auth-container {
   display: flex;
   align-items: center;
@@ -200,11 +205,12 @@ body {
   border-color: var(--accent-primary);
 }
 
-/* ===== DASHBOARD ===== */
+/* ===== DASHBOARD (Layout Fixes) ===== */
 .dashboard {
+  /* FIX: Ensure dashboard takes up all available vertical space */
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%; /* Inherit height from #app */
   overflow: hidden;
 }
 
@@ -216,6 +222,9 @@ body {
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow);
+  z-index: 101; 
+  /* Prevent shrinking on mobile */
+  flex-shrink: 0; 
 }
 
 .navbar-left {
@@ -258,16 +267,21 @@ body {
 .dashboard-container {
   display: flex;
   flex: 1;
-  overflow: hidden;
+  /* Allow the main content area to take up remaining height */
+  overflow: hidden; 
+  position: relative; 
 }
 
-/* ===== SIDEBAR ===== */
+/* ===== SIDEBAR (Improved Structure) ===== */
 .sidebar {
   width: 240px;
   background: var(--bg-secondary);
   border-right: 1px solid var(--border-color);
   overflow-y: auto;
   padding: 16px 0;
+  /* Ensure it doesn't shrink */
+  flex-shrink: 0;
+  z-index: 20; 
 }
 
 .sidebar-header {
@@ -321,16 +335,19 @@ body {
   color: var(--accent-primary);
 }
 
-/* ===== MAIN CONTENT ===== */
+/* ===== MAIN CONTENT (Critical for Scrolling) ===== */
 .main-content {
   flex: 1;
-  overflow-y: auto;
+  overflow-y: auto; /* Allow content to scroll vertically */
   padding: 32px;
   background: var(--bg-primary);
 }
 
 .content-section {
   display: none;
+  /* Add max width to content section for better readability on large screens */
+  max-width: 1200px;
+  margin: 0 auto; 
 }
 
 .content-section.active {
@@ -352,15 +369,16 @@ body {
   color: var(--text-secondary);
 }
 
-/* ===== UPLOAD NOTES ===== */
+/* ===== UPLOAD NOTES (Visual improvements) ===== */
 .upload-box {
   background: var(--bg-secondary);
   border: 2px dashed var(--border-color);
-  border-radius: 8px;
+  border-radius: 12px; /* Slightly more rounded */
   padding: 40px;
   text-align: center;
   margin-bottom: 32px;
   transition: all 0.3s ease;
+  cursor: pointer; /* Indicate it's clickable/droppable */
 }
 
 .upload-box:hover {
@@ -389,7 +407,8 @@ body {
 .files-list h4 {
   margin-bottom: 16px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 16px; /* Slightly larger heading for lists */
+  font-weight: 600;
 }
 
 .files-container {
@@ -402,23 +421,30 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
+  padding: 15px; /* More padding */
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease;
+}
+
+.file-item:hover {
+    box-shadow: var(--shadow);
 }
 
 .file-item-name {
   font-size: 14px;
   color: var(--text-primary);
+  font-weight: 500;
 }
 
 .file-item-time {
   font-size: 12px;
   color: var(--text-tertiary);
+  margin-top: 4px;
 }
 
-/* ===== FLASHCARDS ===== */
+/* ===== FLASHCARDS (Improved Visuals) ===== */
 .flashcards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -427,39 +453,68 @@ body {
 }
 
 .flashcard {
+  /* Use perspective for 3D flip feel */
+  perspective: 1000px;
+  transform-style: preserve-3d; 
+  transition: transform 0.6s;
+  min-height: 200px;
+  cursor: pointer;
+}
+
+.flashcard-content-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+
+/* Initial state: not flipped */
+.flashcard:not(.flipped) .flashcard-content-wrapper {
+    transform: rotateY(0deg);
+}
+
+/* Flipped state */
+.flashcard.flipped .flashcard-content-wrapper {
+    transform: rotateY(180deg);
+}
+
+
+.flashcard-inner {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 20px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-height: 200px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+
+.flashcard-front {
+  transform: rotateY(0deg);
+  /* The default content now lives inside .flashcard-inner */
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  /* The default content now lives inside .flashcard-inner */
+  
+  /* CRITICAL FIX: Counter-rotate the back side to make text readable */
+  transform: rotateY(180deg);
+  /* Additional fix for browser compatibility on flipped text */
+  writing-mode: horizontal-tb;
+  direction: ltr;
 }
 
 .flashcard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--accent-primary);
-}
-
-.flashcard-front,
-.flashcard-back {
-  display: none;
-}
-
-.flashcard.flipped .flashcard-front {
-  display: none;
-}
-
-.flashcard.flipped .flashcard-back {
-  display: block;
-}
-
-.flashcard:not(.flipped) .flashcard-front {
-  display: block;
+  transform: none; /* remove translateY */
+  box-shadow: none;
 }
 
 .flashcard-content {
@@ -470,11 +525,12 @@ body {
 
 .flashcard-controls {
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto; /* Push controls to the bottom */
 }
 
 .flashcard-controls button {
-  flex: 1;
   padding: 8px;
   border: none;
   background: var(--bg-tertiary);
@@ -497,12 +553,12 @@ body {
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 12px;
-  margin-top: 8px;
+  font-weight: 500;
 }
 
-/* ===== QUIZZES ===== */
+/* ===== QUIZZES (Style improvements) ===== */
 .quiz-container {
-  max-width: 600px;
+  max-width: 700px; /* Slightly wider */
   margin: 0 auto;
 }
 
@@ -511,11 +567,13 @@ body {
   padding: 24px;
   border-radius: 8px;
   margin-bottom: 20px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
 }
 
 .quiz-question-text {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   margin-bottom: 20px;
   color: var(--text-primary);
 }
@@ -527,13 +585,14 @@ body {
 }
 
 .quiz-option {
-  padding: 12px;
+  padding: 14px; /* More clickable area */
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   color: var(--text-primary);
+  font-size: 15px;
 }
 
 .quiz-option:hover {
@@ -542,36 +601,39 @@ body {
 }
 
 .quiz-option.selected {
-  background: var(--accent-primary);
-  color: white;
-  border-color: var(--accent-primary);
+  /* This class is now used to show the result color */
+  border-width: 2px;
+  font-weight: 600;
 }
 
 .quiz-results {
   background: var(--bg-secondary);
-  padding: 32px;
-  border-radius: 8px;
+  padding: 40px;
+  border-radius: 12px;
   text-align: center;
+  box-shadow: var(--shadow-lg);
 }
 
 .quiz-score {
-  font-size: 48px;
-  font-weight: bold;
+  font-size: 60px; /* Larger score */
+  font-weight: 800;
   color: var(--accent-primary);
   margin-bottom: 16px;
 }
 
 .quiz-summary {
-  font-size: 16px;
+  font-size: 18px;
   color: var(--text-primary);
   margin-bottom: 24px;
 }
 
-/* ===== PLANNER ===== */
+/* ===== PLANNER (Style improvements) ===== */
 .planner-controls {
   display: flex;
   gap: 12px;
   margin-bottom: 32px;
+  /* Ensure controls wrap cleanly on mobile */
+  flex-wrap: wrap; 
 }
 
 .task-input {
@@ -581,7 +643,8 @@ body {
   background: var(--bg-secondary);
   color: var(--text-primary);
   font-size: 14px;
-  flex: 1;
+  flex: 1; /* Allow input to grow */
+  min-width: 150px; /* Minimum size for input field */
 }
 
 .task-input:focus {
@@ -592,7 +655,15 @@ body {
 .tasks-list h4 {
   margin-bottom: 16px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 20px; /* Spacing between Adaptive/Manual headers */
+}
+
+.tasks-container-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .tasks-container {
@@ -605,10 +676,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
+  padding: 15px;
   background: var(--bg-secondary);
-  border-left: 3px solid var(--accent-primary);
-  border-radius: 4px;
+  border-left: 5px solid var(--accent-primary); /* Thicker accent bar */
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+.task-overdue {
+    border-left-color: var(--error) !important;
 }
 
 .task-info {
@@ -616,9 +692,10 @@ body {
 }
 
 .task-topic {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 4px;
+  font-size: 15px;
 }
 
 .task-date {
@@ -630,15 +707,21 @@ body {
   background: var(--error);
   color: white;
   border: none;
-  padding: 6px 12px;
+  padding: 8px 14px;
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
+  transition: opacity 0.2s ease;
 }
 
-/* ===== CHAT ===== */
+.task-delete:hover {
+    opacity: 0.8;
+}
+
+/* ===== CHAT (Fixed height issue) ===== */
 .chat-messages {
-  height: 400px;
+  height: 50vh; /* Use relative height for better mobile adaptation */
+  max-height: 600px; /* Cap height on desktop */
   overflow-y: auto;
   padding: 16px;
   background: var(--bg-secondary);
@@ -660,18 +743,21 @@ body {
 .chat-bubble {
   max-width: 70%;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 18px; /* Rounded bubbles */
   word-wrap: break-word;
+  box-shadow: var(--shadow);
 }
 
 .chat-message.assistant .chat-bubble {
   background: var(--bg-tertiary);
   color: var(--text-primary);
+  border-bottom-left-radius: 4px; /* Tail effect */
 }
 
 .chat-message.user .chat-bubble {
   background: var(--accent-primary);
   color: white;
+  border-bottom-right-radius: 4px; /* Tail effect */
 }
 
 .chat-input-area {
@@ -694,7 +780,7 @@ body {
   border-color: var(--accent-primary);
 }
 
-/* ===== TOAST ===== */
+/* ===== TOAST (UNCHANGED) ===== */
 .toast {
   position: fixed;
   bottom: 20px;
@@ -725,14 +811,14 @@ body {
   color: white;
 }
 
-/* ===== RESPONSIVE ===== */
+/* ===== RESPONSIVE (Adjustments) ===== */
 @media (max-width: 768px) {
   .sidebar {
     position: absolute;
     left: -240px;
     top: 60px;
-    height: calc(100vh - 60px);
-    z-index: 100;
+    height: calc(100% - 60px); /* Use 100% height, not 100vh */
+    z-index: 100; 
     transition: left 0.3s ease;
     box-shadow: var(--shadow-lg);
   }
@@ -753,6 +839,10 @@ body {
     padding: 20px;
   }
 
+  .content-section {
+    max-width: none;
+  }
+
   .section-header h3 {
     font-size: 20px;
   }
@@ -762,7 +852,7 @@ body {
   }
 
   .chat-bubble {
-    max-width: 85%;
+    max-width: 90%;
   }
 
   .planner-controls {
@@ -771,6 +861,10 @@ body {
 
   .task-input {
     width: 100%;
+  }
+  
+  .btn:not(#add-task-btn) { /* Keeps task button full width */
+      width: auto;
   }
 
   .auth-wrapper {
